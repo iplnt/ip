@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
     <title>Orden de Producción - INTERPLANET</title>
-    
-    <!-- Favicon Oficial -->
+
     <link rel="icon" type="image/png" href="https://blogger.googleusercontent.com/img/a/AVvXsEjoMA7hth4_jxo-6tFTk3rof9svvgn8Ca6WAYwq3HpcUQbAqn477vHaHxRR1elGUMBJiJ-Okm7RwNHiG-UqJ1ze4AJKBIOckEwIVNu0Dg9GPU50yzzFQx-lHAJFt1-19FopWSdeftsHgyIheH_rYBtBDes03Kh_6kxhFctsf-96WCA8_Qi0D0p02EX3x2qp">
 
     <style>
@@ -14,8 +14,9 @@
             padding: 0;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             overflow: hidden;
-            background-color: #f1f5f9; /* Color de fondo claro coincidente con el modal */
+            background-color: #f1f5f9;
         }
         iframe {
             width: 100%;
@@ -23,56 +24,47 @@
             border: none;
             display: block;
         }
-        /* Pantalla de carga mientras se conecta el iframe */
         #loader {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             color: #64748b;
             text-align: center;
+            padding: 0 20px;
         }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
-    
-    <!-- Loader visual que desaparece cuando carga el iframe -->
     <div id="loader">
         <svg width="40" height="40" viewBox="0 0 50 50" style="animation: spin 1s linear infinite;">
             <circle cx="25" cy="25" r="20" fill="none" stroke="#005490" stroke-width="4" stroke-dasharray="31.4 31.4" stroke-linecap="round"></circle>
         </svg>
-        <p style="margin-top: 10px;">Conectando al servidor...</p>
+        <p style="margin-top: 10px;">Conectando con la orden de producción...</p>
     </div>
-    
-    <style>
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-    </style>
 
-    <iframe id="app-frame" title="Orden de Trabajo" style="opacity: 0; transition: opacity 0.5s;"></iframe>
+    <iframe id="app-frame" title="Orden de Trabajo" referrerpolicy="no-referrer" style="opacity: 0; transition: opacity 0.4s;"></iframe>
 
     <script>
-        // 1. Obtener el ID de la URL que envió WhatsApp (ej: ?id=TRAB-00006)
         const urlParams = new URLSearchParams(window.location.search);
         const trabajoId = urlParams.get('id');
+        const tokenAcceso = urlParams.get('t') || '';
 
-        // 2. URL de tu Web App de Google Apps Script
-        const urlAppsScript = "https://script.google.com/macros/s/AKfycbwUfwojpxaY23eVyOUfGzwzyntaEfTiWAzPMSiH2BgzQyiB6ARMLIvShke1ZcILy_sUaA/exec";
+        // URL activa de tu Web App de Google Apps Script
+        const urlAppsScript = "https://script.google.com/macros/s/AKfycbyj6i8FXGmdv8DyNA2SVMR8QLVEv7jsrht4q9WofBl3kSlXb01ZivSR8vT2DRPErv5WZQ/exec";
 
-        // 3. Inyectar el ID en el iframe
-        if (trabajoId) {
+        if (trabajoId && /^[A-Za-z0-9_-]+$/.test(trabajoId) && tokenAcceso && /^[A-Za-z0-9_-]+$/.test(tokenAcceso)) {
             const frame = document.getElementById('app-frame');
-            // Le pasamos el parámetro ?id= al iframe para que Apps Script lo reciba
-            frame.src = urlAppsScript + "?id=" + trabajoId;
-            
-            // Cuando el iframe termina de cargar, ocultamos el loader y mostramos el iframe
+            const destino = urlAppsScript + "?id=" + encodeURIComponent(trabajoId) + "&t=" + encodeURIComponent(tokenAcceso);
+            frame.src = destino;
             frame.onload = function() {
                 document.getElementById('loader').style.display = 'none';
                 frame.style.opacity = '1';
             };
         } else {
-            // Error si no viene ID
-            document.getElementById('loader').innerHTML = "<h2 style='color:#dc2626;'>Enlace incompleto</h2><p>Falta el número de orden (ID).</p>";
+            document.getElementById('loader').innerHTML = "<h2 style='color:#dc2626; margin-bottom:8px;'>Enlace incompleto o inválido</h2><p>Solicita a Interplanet el enlace completo y actualizado de la orden de producción.</p>";
         }
     </script>
 </body>
